@@ -643,6 +643,7 @@ if (typeof gtag === "function") gtag("event", name, params || {});
 
 function chars() { return state.species === "cat"? CATS: DOGS;}
 var XMAS_PERIOD = (function () { var n = new Date(); return n >= new Date(2026, 11, 1) && n < new Date(2026, 11, 26); })();
+var NY_PUBLIC = (function () { var n = new Date(); return n >= new Date(2026, 11, 26); })();
 var NY_PERIOD = (function () { var n = new Date(); return n >= new Date(2026, 11, 26) && n < new Date(2027, 0, 16); })();
 function charImg(c) { if (XMAS_PERIOD) return "images/xmas-" + c.id + ".webp"; if (NY_PERIOD) return "images/ny-" + c.id + ".webp"; return c.img; }
 function currentChar() {
@@ -754,6 +755,11 @@ nyBanner.addEventListener("click", function () {
 setMode("year2027");
 document.getElementById("step3-h").scrollIntoView({ behavior: "smooth"});
 });
+}
+if (!NY_PUBLIC) {
+if (nyBanner) nyBanner.style.display = "none";
+var yearBtn = modeRow.querySelector('[data-mode="year2027"]');
+if (yearBtn) yearBtn.style.display = "none";
 }
 var xmasBtn = document.getElementById("mode-xmas-btn");
 var xmasBanner = document.getElementById("xmas-banner");
