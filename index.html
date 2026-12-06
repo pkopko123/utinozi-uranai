@@ -302,6 +302,7 @@ html { scroll-behavior: auto;}
 .ny-banner { background: linear-gradient(135deg, #b91c3f, #e0492f); color: #fff; border-radius: 16px; padding: 14px 18px; margin: 18px 0 4px; font-weight: 800; text-align: center; cursor: pointer; box-shadow: 0 4px 14px rgba(185,28,63,0.25);}
 .ny-banner .ny-sub { display: block; font-size: 0.82rem; font-weight: 700; opacity: 0.92; margin-top: 2px;}
 .ny-banner:active { transform: scale(0.99);}
+.xmas-banner { background: linear-gradient(135deg, #166534, #b91c1c); box-shadow: 0 4px 14px rgba(22,101,52,0.25);}
 </style>
 </head>
 <body>
@@ -311,6 +312,8 @@ html { scroll-behavior: auto;}
 <h1>うちの子<span class="accent">占い</span></h1>
 <p class="lead">LINEスタンプの人気者たちが占い師に変身。あなたの猫・犬の「今日の運勢」を、ペット専用の項目で占います。</p>
 </header>
+
+<div class="ny-banner xmas-banner" id="xmas-banner" style="display:none">🎄 クリスマス運勢、公開中！（12/25まで）<span class="ny-sub">うちの子の「クリスマスの運勢」が占えます →</span></div>
 
 <div class="ny-banner" id="ny-banner">🎍 2027年の運勢、公開中！<span class="ny-sub">うちの子の「来年の運勢」が占えます →</span></div>
 
@@ -343,6 +346,7 @@ html { scroll-behavior: auto;}
 <span class="label" id="mode-label">占う期間</span>
 <div class="segment" role="group" aria-labelledby="mode-label" id="mode-row">
 <button type="button" class="segment-btn" data-mode="today" aria-pressed="true">今日の運勢</button>
+<button type="button" class="segment-btn" data-mode="xmas2026" aria-pressed="false" id="mode-xmas-btn">クリスマス運勢</button>
 <button type="button" class="segment-btn" data-mode="year2027" aria-pressed="false">2027年の運勢</button>
 </div>
 </div>
@@ -408,7 +412,7 @@ html { scroll-behavior: auto;}
 </div>
 </div>
 <div class="lucky-box" id="ny-theme-box" style="display:none; margin-top:10px;">
-<div class="lk-label">2027年のテーマ</div>
+<div class="lk-label" id="seasonal-label">2027年のテーマ</div>
 <div class="lk-value" id="r-ny-theme"></div>
 </div>
 <div class="result-by" id="r-by"></div>
@@ -585,6 +589,7 @@ actions: ["肉球マッサージ", "5分だけ本気のボール遊び", "ブラ
 };
 var OVERALL_WORDS = { 5: "絶好調！", 4: "好調", 3: "穏やか", 2: "のんびり", 1: "おやすみ日和"};
 var NEWYEAR_THEMES = ["飼い主との絆がぐっと深まる年", "お昼寝の質が上がる、のんびり豊かな年", "新しいお気に入りの場所を見つける年", "甘え上手になって、愛され度が上がる年", "おやつの嗅覚が冴えわたる年", "いたずらがほどよく、笑いの多い年", "よく寝てよく遊ぶ、健やかな年", "窓際・ひだまりの特等席を極める年", "新しい遊びや景色との出会いがある年", "マイペースが一番の強みになる年", "家族みんなの癒やし担当として輝く年", "小さな冒険が大きな思い出になる年"];
+var XMAS_MSGS = ["サンタさんに「いい子」認定される日", "ごほうびおやつが奮発される予感", "ツリーの近くが今日の特等席", "鈴の音に耳がぴくりと反応する日", "暖かい毛布でくっつき虫モード全開", "プレゼントの箱（中身より箱！）が大当たり", "家族の笑顔がいちばんのごちそう", "キラキラ眺める特等席が吉", "サンタさんと目が合う…かも", "チキンのいい香りに期待大の日", "静かな夜に甘えん坊スイッチON", "来年もいい子でいる宣言の日"];
 
 /* ---------- おすすめおやつ（楽天アフィリエイト） ---------- */
 /* 実リンク・実商品画像が用意できたら、ここのURL（"#" と img）を差し替えるだけで反映されます。
@@ -616,8 +621,9 @@ if (typeof gtag === "function") gtag("event", name, params || {});
 }
 
 function chars() { return state.species === "cat"? CATS: DOGS;}
-var NY_PERIOD = (function () { var n = new Date(); return n >= new Date(2027, 0, 1) && n < new Date(2027, 0, 16); })();
-function charImg(c) { return NY_PERIOD? "images/ny-" + c.id + ".webp": c.img; }
+var XMAS_PERIOD = (function () { var n = new Date(); return n >= new Date(2026, 11, 1) && n < new Date(2026, 11, 26); })();
+var NY_PERIOD = (function () { var n = new Date(); return n >= new Date(2026, 11, 26) && n < new Date(2027, 0, 16); })();
+function charImg(c) { if (XMAS_PERIOD) return "images/xmas-" + c.id + ".webp"; if (NY_PERIOD) return "images/ny-" + c.id + ".webp"; return c.img; }
 function currentChar() {
 var list = chars();
 for (var i = 0; i < list.length; i++) if (list[i].id === state.charId) return list[i];
@@ -728,6 +734,19 @@ setMode("year2027");
 document.getElementById("step3-h").scrollIntoView({ behavior: "smooth"});
 });
 }
+var xmasBtn = document.getElementById("mode-xmas-btn");
+var xmasBanner = document.getElementById("xmas-banner");
+if (XMAS_PERIOD) {
+if (xmasBanner) {
+xmasBanner.style.display = "";
+xmasBanner.addEventListener("click", function () {
+setMode("xmas2026");
+document.getElementById("step3-h").scrollIntoView({ behavior: "smooth"});
+});
+}
+} else {
+if (xmasBtn) xmasBtn.style.display = "none";
+}
 
 var genderRow = document.getElementById("gender-row");
 genderRow.addEventListener("click", function (e) {
@@ -792,7 +811,8 @@ var petName = petNameInput || "うちの子";
 var petDate = document.getElementById("pet-date").value || "";
 var c = currentChar();
 var isYear = state.mode === "year2027";
-var seedStr = [c.id, petName, isYear? "YEAR2027": todayStr(new Date()), petDate, state.dateType, state.gender, state.mood].join("|");
+var isXmas = state.mode === "xmas2026";
+var seedStr = [c.id, petName, isYear? "YEAR2027": isXmas? "XMAS2026": todayStr(new Date()), petDate, state.dateType, state.gender, state.mood].join("|");
 var rng = mulberry32(fnv1a(seedStr));
 
 function weightedStars(u) {
@@ -811,13 +831,14 @@ var overall = Math.max(1, Math.min(5, Math.round(sum / results.length + (rng() -
 var lucky = LUCKY[state.species];
 var luckyItem = lucky.items[Math.floor(rng() * lucky.items.length)];
 var luckyAction = lucky.actions[Math.floor(rng() * lucky.actions.length)];
-var nyTheme = isYear? NEWYEAR_THEMES[Math.floor(rng() * NEWYEAR_THEMES.length)]: "";
+var nyTheme = isYear? NEWYEAR_THEMES[Math.floor(rng() * NEWYEAR_THEMES.length)]: isXmas? XMAS_MSGS[Math.floor(rng() * XMAS_MSGS.length)]: "";
 if (isYear) gaEvent("newyear_fortune", { species: state.species });
+if (isXmas) gaEvent("xmas_fortune", { species: state.species });
 
 /* 結果カードへ反映 */
 var img = document.getElementById("r-img");
 img.src = charImg(c); img.alt = c.alt;
-document.getElementById("r-date").textContent = isYear? "2027年の運勢": todayLabel(new Date()) + "の運勢";
+document.getElementById("r-date").textContent = isYear? "2027年の運勢": isXmas? "2026年 クリスマスの運勢": todayLabel(new Date()) + "の運勢";
 var honorific = state.gender === "男の子"? "くん": "ちゃん";
 document.getElementById("r-name").textContent = petName + " " + honorific;
 var meta = "今日の気分：" + state.mood;
@@ -848,8 +869,8 @@ div.appendChild(head); div.appendChild(cm);
 list.appendChild(div);
 });
 var nyBox = document.getElementById("ny-theme-box");
-if (isYear) { nyBox.style.display = ""; document.getElementById("r-ny-theme").textContent = nyTheme; } else { nyBox.style.display = "none"; }
-document.querySelector(".oyatsu-title").textContent = isYear? "2027年のごほうびおやつ": "今日のおすすめおやつ";
+if (isYear || isXmas) { nyBox.style.display = ""; document.getElementById("seasonal-label").textContent = isYear? "2027年のテーマ": "クリスマスメッセージ"; document.getElementById("r-ny-theme").textContent = nyTheme; } else { nyBox.style.display = "none"; }
+document.querySelector(".oyatsu-title").textContent = isYear? "2027年のごほうびおやつ": isXmas? "クリスマスのごほうびおやつ": "今日のおすすめおやつ";
 document.getElementById("r-lucky-item").textContent = luckyItem;
 document.getElementById("r-lucky-action").textContent = luckyAction;
 document.getElementById("r-by").textContent = "占い師：" + c.name;
@@ -868,8 +889,8 @@ document.getElementById("oyatsu-link").setAttribute("href", prod.link);
 
 /* コピー用テキスト */
 var lines = [];
-lines.push(isYear? "2027年": "" + todayLabel(new Date()));
-lines.push(petName + honorific + "（気分：" + state.mood + (state.gender? "・性別：" + state.gender: "") + "）の" + (isYear? "2027年の運勢": "今日の運勢"));
+lines.push(isYear? "2027年": isXmas? "2026年クリスマス": "" + todayLabel(new Date()));
+lines.push(petName + honorific + "（気分：" + state.mood + (state.gender? "・性別：" + state.gender: "") + "）の" + (isYear? "2027年の運勢": isXmas? "クリスマスの運勢": "今日の運勢"));
 if (petDate) {
 var pd2 = petDate.split("-");
 lines.push(state.dateType + "：" + Number(pd2[1]) + "月" + Number(pd2[2]) + "日");
@@ -879,6 +900,7 @@ results.forEach(function (r) { lines.push(r.name + " " + starsText(r.stars));});
 lines.push("ラッキーアイテム：" + luckyItem);
 lines.push("ラッキーアクション：" + luckyAction);
 if (isYear) lines.push("2027年のテーマ：" + nyTheme);
+if (isXmas) lines.push("クリスマスメッセージ：" + nyTheme);
 lines.push("占い師：" + c.name);
 lines.push("うちの子占い https://pkopko123.github.io/utinozi-uranai/");
 lastResultText = lines.join("\n");
