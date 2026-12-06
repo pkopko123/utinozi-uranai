@@ -616,6 +616,8 @@ if (typeof gtag === "function") gtag("event", name, params || {});
 }
 
 function chars() { return state.species === "cat"? CATS: DOGS;}
+var NY_PERIOD = (function () { var n = new Date(); return n >= new Date(2027, 0, 1) && n < new Date(2027, 0, 16); })();
+function charImg(c) { return NY_PERIOD? "images/ny-" + c.id + ".webp": c.img; }
 function currentChar() {
 var list = chars();
 for (var i = 0; i < list.length; i++) if (list[i].id === state.charId) return list[i];
@@ -668,7 +670,7 @@ b.type = "button";
 b.className = "char-btn";
 b.setAttribute("aria-pressed", c.id === state.charId? "true": "false");
 var img = document.createElement("img");
-img.src = c.img; img.alt = c.alt;
+img.src = charImg(c); img.alt = c.alt;
 var nm = document.createElement("span"); nm.className = "ch-name"; nm.textContent = c.name;
 var tr = document.createElement("span"); tr.className = "ch-trait"; tr.textContent = c.trait;
 b.appendChild(img); b.appendChild(nm); b.appendChild(tr);
@@ -770,7 +772,7 @@ uranauBtn.disabled = false;
 function hideResult() { cancelDivining(); resultSection.classList.remove("show");}
 function startDivining(c, done) {
 var dImg = document.getElementById("div-img");
-dImg.src = c.img; dImg.alt = c.alt;
+dImg.src = charImg(c); dImg.alt = c.alt;
 document.getElementById("div-who").textContent = c.name + "が星を読んでいます";
 hideResult();
 diviningEl.classList.add("show");
@@ -814,7 +816,7 @@ if (isYear) gaEvent("newyear_fortune", { species: state.species });
 
 /* 結果カードへ反映 */
 var img = document.getElementById("r-img");
-img.src = c.img; img.alt = c.alt;
+img.src = charImg(c); img.alt = c.alt;
 document.getElementById("r-date").textContent = isYear? "2027年の運勢": todayLabel(new Date()) + "の運勢";
 var honorific = state.gender === "男の子"? "くん": "ちゃん";
 document.getElementById("r-name").textContent = petName + " " + honorific;
