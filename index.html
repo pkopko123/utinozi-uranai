@@ -6,6 +6,13 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>うちの子占い</title>
+<meta name="description" content="LINEスタンプの人気者たちが占い師に変身。あなたの猫・犬の今日の運勢・2027年の運勢・クリスマス運勢を、ペット専用の項目で占います。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="うちの子占い" />
+<meta property="og:description" content="猫・犬専用のペット占い。今日の運勢、2027年の運勢、クリスマス運勢が占えます。" />
+<meta property="og:url" content="https://pkopko123.github.io/utinozi-uranai/" />
+<meta property="og:image" content="https://pkopko123.github.io/utinozi-uranai/images/xmas-frenchie.webp" />
+<meta name="twitter:card" content="summary" />
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B7BCW31SJ8"></script>
 <script>
@@ -280,6 +287,11 @@ display: block; width: 100%; padding: 13px; border-radius: 999px; cursor: pointe
 font-size: 0.98rem; font-weight: 700; text-align: center; text-decoration: none;
 }
 .btn-copy { background: var(--ink); color: var(--bg); border: none;}
+.share-row { margin-top: 16px; text-align: center;}
+.share-label { font-size: 0.82rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.08em;}
+.share-btns { display: flex; gap: 8px; margin-top: 8px;}
+.btn-share { flex: 1; background: #111; color: #fff; border: none;}
+.btn-share.line { background: #06c755;}
 .btn-stamp { background: #06c755; color: #fff; border: none;}
 .btn-again { background: transparent; color: var(--ink-soft); border: 1.5px solid var(--line);}
 .btn:active { transform: scale(0.98);}
@@ -429,6 +441,14 @@ html { scroll-behavior: auto;}
 </div>
 <a class="oyatsu-btn" id="oyatsu-link" href="#" target="_blank" rel="noopener sponsored">楽天で見る</a>
 <p class="oyatsu-note">※この枠は楽天アフィリエイトによる広告です。アレルギーや年齢・体質に合わせて、初めてのおやつは少量から様子を見てください。</p>
+</div>
+<div class="share-row">
+<span class="share-label">結果をシェアする</span>
+<div class="share-btns">
+<button type="button" class="btn btn-share" id="share-x">Xでポスト</button>
+<button type="button" class="btn btn-share" id="share-threads">Threads</button>
+<button type="button" class="btn btn-share line" id="share-line">LINEで送る</button>
+</div>
 </div>
 <div class="result-actions">
 <button type="button" class="btn btn-copy" id="copy-btn">結果をコピーする</button>
@@ -615,6 +635,7 @@ dog: { label: "犬用", byStars: {
 /* ---------- 状態 ---------- */
 var state = { species: "cat", charId: "scottish", mood: "いつも通り", dateType: "誕生日", gender: "", mode: "today"};
 var lastResultText = "";
+var lastShareText = "";
 var lastSpecies = "cat";
 function gaEvent(name, params) {
 if (typeof gtag === "function") gtag("event", name, params || {});
@@ -902,6 +923,7 @@ lines.push("ラッキーアクション：" + luckyAction);
 if (isYear) lines.push("2027年のテーマ：" + nyTheme);
 if (isXmas) lines.push("クリスマスメッセージ：" + nyTheme);
 lines.push("占い師：" + c.name);
+lastShareText = lines.join("\n");
 lines.push("うちの子占い https://pkopko123.github.io/utinozi-uranai/");
 lastResultText = lines.join("\n");
 
@@ -920,6 +942,22 @@ toast.classList.add("show");
 if (toastTimer) clearTimeout(toastTimer);
 toastTimer = setTimeout(function () { toast.classList.remove("show");}, 2400);
 }
+var SITE_URL = "https://pkopko123.github.io/utinozi-uranai/";
+document.getElementById("share-x").addEventListener("click", function () {
+if (!lastShareText) return;
+gaEvent("share_click", { platform: "x" });
+window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(lastShareText) + "&url=" + encodeURIComponent(SITE_URL), "_blank", "noopener");
+});
+document.getElementById("share-threads").addEventListener("click", function () {
+if (!lastShareText) return;
+gaEvent("share_click", { platform: "threads" });
+window.open("https://www.threads.net/intent/post?text=" + encodeURIComponent(lastShareText + "\n" + SITE_URL), "_blank", "noopener");
+});
+document.getElementById("share-line").addEventListener("click", function () {
+if (!lastShareText) return;
+gaEvent("share_click", { platform: "line" });
+window.open("https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(SITE_URL) + "&text=" + encodeURIComponent(lastShareText), "_blank", "noopener");
+});
 document.getElementById("copy-btn").addEventListener("click", function () {
 if (!lastResultText) return;
 function done() { showToast("結果をコピーしました");}
